@@ -1,0 +1,10 @@
+#!/bin/bash
+# gpuSimpleFoam <case> [options]   - run an OpenFOAM simpleFoam case on one NVIDIA GPU (options: see README.md)
+# Environment overrides:  FOAM_BASHRC = OpenFOAM etc/bashrc to use,  GPUENV = Python environment folder
+FOAM_BASHRC=${FOAM_BASHRC:-$(ls -d /usr/lib/openfoam/openfoam*/etc/bashrc 2>/dev/null | sort | tail -1)}
+GPUENV=${GPUENV:-$HOME/gpuenv}
+[ -f "$FOAM_BASHRC" ] || { echo "gpuSimpleFoam: OpenFOAM not found (set FOAM_BASHRC to its etc/bashrc)"; exit 1; }
+[ -f "$GPUENV/bin/activate" ] || { echo "gpuSimpleFoam: Python environment $GPUENV not found (see INSTALL.md)"; exit 1; }
+source "$FOAM_BASHRC"
+source "$GPUENV/bin/activate"
+exec python "$(dirname "$(readlink -f "$0")")/gpuSimpleFoam.py" "$@"
